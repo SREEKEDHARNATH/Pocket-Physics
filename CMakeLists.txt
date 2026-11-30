@@ -31,9 +31,9 @@ set_target_properties(SDL2_MIXER PROPERTIES
     IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/libs/libSDL2_mixer.a"
 )
 
-add_library(SDL2_NET STATIC IMPORTED)
-set_target_properties(SDL2_NET PROPERTIES
-    IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/libs/libSDL2_net.a"
+add_library(BOX2D STATIC IMPORTED)
+set_target_properties(BOX2D PROPERTIES
+    IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/libs/libbox2d.a"
 )
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
@@ -52,5 +52,5 @@ target_link_libraries(p PRIVATE
     FREETYPE
     SDL2_TTF
     SDL2_MIXER
-    SDL2_NET
+    BOX2D
 )
