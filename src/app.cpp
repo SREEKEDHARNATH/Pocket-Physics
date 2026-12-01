@@ -2,10 +2,12 @@
 #include "SDL.h"
 #include "SDL_error.h"
 #include "SDL_events.h"
+#include "SDL_keycode.h"
 #include "SDL_render.h"
 #include "SDL_timer.h"
 #include "SDL_video.h"
 #include "box2d/math_types.h"
+#include "listeners.hpp"
 #include <iostream>
 #include <ostream>
 
@@ -24,13 +26,13 @@ void ppRun(){
     int fps=60;
     bool running=true;
     SDL_ShowWindow(window);
-    
     while (running){
         running=handleinputs();
 
         SDL_RenderClear(renderer);
         SDL_RenderPresent(renderer);
 
+        ppKUpdate();
         SDL_Delay(1000.0/fps);
     }
 }
@@ -42,7 +44,14 @@ bool handleinputs(){
             case SDL_QUIT:
                 return false;
                 break;
+            case SDL_KEYUP:
+            case SDL_KEYDOWN:
+                ppKReg(e.key);
+                break;
         }
+    }
+    if (ppKIsPressed(SDLK_ESCAPE)){
+        return false;
     }
     return true;
 }
