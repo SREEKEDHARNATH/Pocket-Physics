@@ -41,6 +41,15 @@ file(CREATE_LINK ${CMAKE_CURRENT_SOURCE_DIR}/assets ${CMAKE_CURRENT_BINARY_DIR}/
 
 add_executable(p ${SOURCES})
 
+target_compile_options(p PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
+    -Wshadow
+    -Wsign-conversion
+    -Werror
+)
+
 target_include_directories(p PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )

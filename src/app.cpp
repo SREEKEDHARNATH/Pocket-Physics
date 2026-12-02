@@ -10,9 +10,10 @@
 #include "listeners.hpp"
 #include <iostream>
 #include <ostream>
+#include "SDL_image.h"
 
-SDL_Window* window=NULL;
-SDL_Renderer* renderer=NULL;
+SDL_Window* window=nullptr;
+SDL_Renderer* renderer=nullptr;
 
 bool handleinputs();
 bool init();
@@ -26,7 +27,6 @@ void ppRun(){
     int fps=60;
     bool running=true;
     SDL_ShowWindow(window);
-    vec b;
     while (running){
         running=handleinputs();
         
@@ -68,7 +68,11 @@ bool handleinputs(){
     return true;
 }
 bool init(){
+    int img_flags=IMG_INIT_PNG | IMG_INIT_JPG;
     if (SDL_Init(SDL_INIT_EVERYTHING)){
+        return false;
+    }
+    if ((IMG_Init(img_flags) & img_flags) != img_flags){
         return false;
     }
     if (!(window = SDL_CreateWindow(ppGetTitle(), ppGetCo().x,ppGetCo().y,ppGetD().x,ppGetD().y,SDL_WINDOW_HIDDEN))){
@@ -86,6 +90,7 @@ void ppQuit(){
     if (window){
         SDL_DestroyWindow(window);
     }
+    IMG_Quit();
     SDL_Quit();
 }
 SDL_Window* ppGetWindow(){
