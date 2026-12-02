@@ -2,6 +2,8 @@
 #include "SDL_events.h"
 #include "SDL_keyboard.h"
 #include "SDL_keycode.h"
+#include "SDL_mouse.h"
+#include "app.hpp"
 #define MXKEYS SDL_NUM_SCANCODES
 
 bool keys[MXKEYS]={false};
@@ -34,5 +36,56 @@ bool ppKIsDown(SDL_Scancode sc){
 void ppKUpdate(){
     for (int i=1;i<MXKEYS;i++){
         prvkeys[i]=keys[i];
+    }
+}
+
+bool buttons[3]={false};
+bool prvbuttons[3]={false};
+int x=0,y=0;
+float scrlx=0,scrly=0;
+
+void ppMReg(SDL_MouseMotionEvent m){
+    x=m.x;
+    y=m.y;
+}
+void ppMReg(SDL_MouseButtonEvent b){
+    auto bu = b.button;
+    if (bu > 0 && bu < 4){
+        buttons[bu]=(b.state==SDL_PRESSED);
+    }
+}
+void ppMReg(SDL_MouseWheelEvent w){
+    scrlx=w.preciseX;
+    scrly=w.preciseY;
+    if (w.direction == SDL_MOUSEWHEEL_FLIPPED){
+        scrlx*=-1;
+        scrly*=-1;
+    }
+}
+bool ppMIsPressed(int b){
+    if (b > 0 && b < 4){
+        return buttons[b] && !prvbuttons[b];
+    }
+    return false;
+}
+bool ppMIsDown(int b){
+    if (b > 0 && b < 4){
+        return buttons[b];
+    }
+    return false;
+}
+vec ppMGetCO(){
+    return {x,y};
+}
+vec ppMGetScrl(){
+    return {(int)scrlx,(int)scrly};
+}
+void ppMUpdate(){
+    if (ppMIsPressed(SDL_BUTTON_MIDDLE)){
+        scrlx=0;
+        scrly=0;
+    }
+    for (int i=0;i<3;i++){
+        prvbuttons[i]=buttons[i];
     }
 }

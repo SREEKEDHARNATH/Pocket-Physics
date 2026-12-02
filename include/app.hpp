@@ -9,10 +9,6 @@ struct vec{
     void set(b2Vec2 b2);
     explicit operator b2Vec2();
 };
-template<typename T1, typename T2> class duo{
-    T1 a;
-    T2 b;
-};
 std::ostream& operator<<(std::ostream& os, const vec& v);
 void ppRun();
 void ppQuit();

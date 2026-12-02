@@ -26,13 +26,15 @@ void ppRun(){
     int fps=60;
     bool running=true;
     SDL_ShowWindow(window);
+    vec b;
     while (running){
         running=handleinputs();
-
+        
         SDL_RenderClear(renderer);
         SDL_RenderPresent(renderer);
 
         ppKUpdate();
+        ppMUpdate();
         SDL_Delay(1000.0/fps);
     }
 }
@@ -47,6 +49,16 @@ bool handleinputs(){
             case SDL_KEYUP:
             case SDL_KEYDOWN:
                 ppKReg(e.key);
+                break;
+            case SDL_MOUSEMOTION:
+                ppMReg(e.motion);
+                break;
+            case SDL_MOUSEWHEEL:
+                ppMReg(e.wheel);
+                break;
+            case SDL_MOUSEBUTTONUP:
+            case SDL_MOUSEBUTTONDOWN:
+                ppMReg(e.button);
                 break;
         }
     }
