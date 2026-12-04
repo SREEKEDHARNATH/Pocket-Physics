@@ -4,6 +4,7 @@
 #include "SDL_pixels.h"
 #include "SDL_render.h"
 #include "SDL_surface.h"
+#include "SDL_ttf.h"
 #include "app.hpp"
 #include <iostream>
 
@@ -77,4 +78,63 @@ void ppImage::draw(){
 }
 std::shared_ptr<SDL_Texture> ppImage::get(){
     return ptr;
+}
+
+ppFont::ppFont(){
+
+}
+ppFont::ppFont(const char* file, int ptsize){
+    set(file,ptsize);
+}
+ppFont::ppFont(TTF_Font* f){
+    set(f);
+}
+void ppFont::set(const char* file, int ptsize){
+    auto f = TTF_OpenFont(file, ptsize);
+    if (!f){
+        std::cerr << TTF_GetError() << "\n";
+        return;
+    }
+    ptr.reset(f, TTF_CloseFont);
+}
+void ppFont::set(TTF_Font* f){
+    if (f){
+        ptr.reset(f, TTF_CloseFont);
+    }
+}
+std::shared_ptr<TTF_Font> ppFont::get(){
+    return ptr;
+}
+
+ppText::ppText(){
+
+}
+ppText::ppText(ppFont& f, const char* txt){
+    set(f,txt);
+}
+void ppText::set(ppFont& f, const char* txt){
+    if (std::string(txt).empty()){
+        std::cerr << "in ppText set func: txt cannot be empty\n";
+        return;
+    }
+    if (!f.get().get()){
+        std::cerr << "in ppText set func: font cannot be invalid\n";
+    }
+    auto surf = TTF_RenderUTF8_Blended(f.get().get(), txt, {255,255,255,255});
+    if (!surf){
+        std::cerr << SDL_GetError() << "\n";
+        return;
+    }
+    auto tt = SDL_CreateTextureFromSurface(ppGetRenderer(),surf);
+    SDL_FreeSurface(surf);
+    if (!tt){
+        std::cerr << SDL_GetError() << "\n";
+        return;
+    }
+    i.set(tt);
+    r=i.r;
+}
+void ppText::draw(){
+    i.r=r;
+    i.draw();
 }
