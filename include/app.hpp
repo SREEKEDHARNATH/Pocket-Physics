@@ -5,10 +5,13 @@
 #include <ostream>
 
 struct vec{
-    int x,y;
+    int x=0,y=0;
+    vec() = default;
+    vec(int x, int y);
+    vec(const b2Vec2& v);
     void set(b2Vec2 b2);
     operator b2Vec2() const;
-    operator b2Vec2();
+    vec& operator=(const b2Vec2& v);
 };
 std::ostream& operator<<(std::ostream& os, const vec& v);
 void ppRun();

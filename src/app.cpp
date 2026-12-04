@@ -9,6 +9,7 @@
 #include "SDL_video.h"
 #include "api.hpp"
 #include "box2d/math_types.h"
+#include "box2d/types.h"
 #include "listeners.hpp"
 #include <iostream>
 #include <ostream>
@@ -32,11 +33,14 @@ void ppRun(){
     ppFont f("assets/fonts/font.ttf");
     ppText t(f,"Hello World");
     ppWorld w;
+    ppBody body(w,0,0,{32,32},b2_dynamicBody);
 
     SDL_ShowWindow(window);
     while (running){
         running=handleinputs();
         w.sim();
+        std::cout << body.getPos() << "\n";
+        t.r.y=body.getPos().y;
         SDL_RenderClear(renderer);
         t.draw();
         SDL_RenderPresent(renderer);
@@ -120,17 +124,24 @@ const char* ppGetTitle(){
     return "Pocket-Phyics";
 }
 
-vec::operator b2Vec2(){
-    b2Vec2 b2;
-    b2.x=x/32.0;
-    b2.y=y/32.0;
-    return b2;
+vec::vec(int x1, int y1){
+    x=x1;
+    y=y1;
+}
+vec::vec(const b2Vec2& v){
+    x=v.x*32;
+    y=v.y*32;
 }
 vec::operator b2Vec2() const{
     b2Vec2 b2;
-    b2.x=x/32.0;
-    b2.y=y/32.0;
+    b2.x=x;
+    b2.y=y;
     return b2;
+}
+vec& vec::operator=(const b2Vec2& v){
+    x=v.x*32;
+    y=v.y*32;
+    return *this;
 }
 void vec::set(b2Vec2 b2){
     x=b2.x*32;
