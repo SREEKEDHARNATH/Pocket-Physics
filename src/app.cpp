@@ -13,6 +13,7 @@
 #include <iostream>
 #include <ostream>
 #include "SDL_image.h"
+#include "physics.hpp"
 
 SDL_Window* window=nullptr;
 SDL_Renderer* renderer=nullptr;
@@ -30,25 +31,14 @@ void ppRun(){
     bool running=true;
     ppFont f("assets/fonts/font.ttf");
     ppText t(f,"Hello World");
+    ppWorld w;
 
     SDL_ShowWindow(window);
     while (running){
         running=handleinputs();
-        
+        w.sim();
         SDL_RenderClear(renderer);
         t.draw();
-        if (ppKIsDown(SDLK_RIGHT)){
-            t.r.x+=10;
-        }
-        if (ppKIsDown(SDLK_LEFT)){
-            t.r.x-=10;
-        }
-        if (ppKIsDown(SDLK_UP)){
-            t.r.y-=10;
-        }
-        if (ppKIsDown(SDLK_DOWN)){
-            t.r.y+=10;
-        }
         SDL_RenderPresent(renderer);
 
         ppKUpdate();
@@ -131,6 +121,12 @@ const char* ppGetTitle(){
 }
 
 vec::operator b2Vec2(){
+    b2Vec2 b2;
+    b2.x=x/32.0;
+    b2.y=y/32.0;
+    return b2;
+}
+vec::operator b2Vec2() const{
     b2Vec2 b2;
     b2.x=x/32.0;
     b2.y=y/32.0;
