@@ -24,6 +24,10 @@ SDL_Renderer* renderer=nullptr;
 bool handleinputs();
 bool init();
 
+void resetBody(ppBody& sqbody, vec& startpos){
+    b2Body_SetTransform(sqbody.get(),startpos, b2DefaultBodyDef().rotation);
+    b2Body_SetLinearVelocity(sqbody.get(), {0,0});
+}
 void ppRun(){
     if (!init()){
         std::cerr << SDL_GetError() << "\n";
@@ -37,6 +41,8 @@ void ppRun(){
     
     ppImage bg("assets/bg.png",false);
     ppImage sq(128,0,128,48,48);
+    ppImage whiteline(255,255,255,ppGetD().w,4);
+    whiteline.r.y=640;
     vec startpos={96,96};
     ppBody sqbody(w, startpos, {48/32,48/32}, b2_dynamicBody);
     bool go=false;
@@ -48,6 +54,10 @@ void ppRun(){
             w.sim();
         }
 
+        if (sqbody.getPos().y > 640){
+            go=false;
+            resetBody(sqbody, startpos);
+        }
         if (ppMIsDown(SDL_BUTTON_LEFT)){
             if (ppMGetLCO() != ppMGetCO()){
                 vec pos=ppMGetCO();
@@ -55,22 +65,30 @@ void ppRun(){
                 pos.y-=24;
                 if (pos.y < 97 && pos.y > 0){
                     startpos=pos;
-                    b2Body_SetTransform(sqbody.get(),startpos, b2DefaultBodyDef().rotation);
+                    resetBody(sqbody, startpos);
                 }
             }
         }
 
         sq.r.x=sqbody.getPos().x;
         sq.r.y=sqbody.getPos().y;
-        if (ppKIsPressed(SDLK_a)){
+        if (ppKIsPressed(SDLK_g)){
             go = !go;
             if (!go){
-                b2Body_SetTransform(sqbody.get(),startpos, b2DefaultBodyDef().rotation);
-                b2Body_SetLinearVelocity(sqbody.get(), {0,0});
+                resetBody(sqbody,startpos);
             }
         }
         SDL_RenderClear(renderer);
         bg.draw();
+        {
+            auto r = whiteline.r;
+            whiteline.r.y=96+48;
+            whiteline.draw();
+            whiteline.r.y=0;
+            whiteline.draw();
+            whiteline.r=r;
+            whiteline.draw();
+        }
         sq.draw();
         SDL_RenderPresent(renderer);
 
