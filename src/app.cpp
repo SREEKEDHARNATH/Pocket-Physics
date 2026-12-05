@@ -4,6 +4,7 @@
 #include "SDL_events.h"
 #include "SDL_keycode.h"
 #include "SDL_mouse.h"
+#include "SDL_rect.h"
 #include "SDL_render.h"
 #include "SDL_timer.h"
 #include "SDL_ttf.h"
@@ -41,6 +42,9 @@ void ppRun(){
     
     ppImage bg("assets/bg.png",false);
     ppImage sq(128,0,128,48,48);
+    ppImage goPic("assets/go.png");
+    goPic.r.x=ppGetD().w-goPic.r.w;
+    goPic.r.y=ppGetD().h-goPic.r.h;
     ppImage whiteline(255,255,255,ppGetD().w,4);
     whiteline.r.y=640;
     vec startpos={96,96};
@@ -53,26 +57,58 @@ void ppRun(){
         if (go){
             w.sim();
         }
-
+        SDL_Rect mouse = {ppMGetCO().x,ppMGetCO().y,1,1};
+        
         if (sqbody.getPos().y > 640){
             go=false;
             resetBody(sqbody, startpos);
         }
+        static bool touched=false;
         if (ppMIsDown(SDL_BUTTON_LEFT)){
-            if (ppMGetLCO() != ppMGetCO()){
-                vec pos=ppMGetCO();
-                pos.x-=24;
-                pos.y-=24;
-                if (pos.y < 97 && pos.y > 0){
+            static int frames=0;
+            if (SDL_HasIntersection(&sq.r,&mouse) || touched){
+                touched=true;
+                if ((ppMGetCO().y-24 < 97) && ((ppMGetCO().x-24 < 1) || (ppMGetCO().x-24 > ppGetD().w))){
+                    frames++;
+                    if (frames>30){
+                        touched=SDL_HasIntersection(&sq.r,&mouse);
+                        frames=0;
+                    }
+                }
+                if ((ppMGetLCO().x != ppMGetCO().x) || (ppMGetLCO().y != ppMGetCO().y)){
+                    vec pos=ppMGetCO();
+                    pos.x-=24;
+                    pos.y-=24;
+                    if (!(pos.y < 97 && pos.y > 0)){
+                        if (pos.y < 1){
+                            pos.y=1;
+                        }
+                        else {
+                            pos.y=96;
+                        }
+                    }
+                    else {
+                        resetBody(sqbody, startpos);
+                    }
+                    if (!(pos.x < ppGetD().w && pos.x > 0)){
+                        if (pos.x < 1){
+                            pos.x=1;
+                        }
+                        else {
+                            pos.x=ppGetD().w-48;
+                        }
+                    }
                     startpos=pos;
                     resetBody(sqbody, startpos);
                 }
             }
         }
-
+        else {
+            touched=false;
+        }
         sq.r.x=sqbody.getPos().x;
         sq.r.y=sqbody.getPos().y;
-        if (ppKIsPressed(SDLK_g)){
+        if (ppMIsPressed(SDL_BUTTON_LEFT) && SDL_HasIntersection(&goPic.r, &mouse)){
             go = !go;
             if (!go){
                 resetBody(sqbody,startpos);
@@ -89,6 +125,7 @@ void ppRun(){
             whiteline.r=r;
             whiteline.draw();
         }
+        goPic.draw();
         sq.draw();
         SDL_RenderPresent(renderer);
 
