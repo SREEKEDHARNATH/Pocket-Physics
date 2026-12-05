@@ -5,13 +5,25 @@
 #include <ostream>
 
 struct vec{
-    int x=0,y=0;
+    union {
+        int x=0;
+        int w;
+        int p;
+        int m;
+    };
+    union {
+        int y=0;
+        int h;
+        int q;
+        int n;
+    };
     vec() = default;
     vec(int x, int y);
     vec(const b2Vec2& v);
     void set(b2Vec2 b2);
     operator b2Vec2() const;
     vec& operator=(const b2Vec2& v);
+    bool operator==(vec v);
 };
 std::ostream& operator<<(std::ostream& os, const vec& v);
 void ppRun();

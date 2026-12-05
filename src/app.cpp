@@ -3,6 +3,7 @@
 #include "SDL_error.h"
 #include "SDL_events.h"
 #include "SDL_keycode.h"
+#include "SDL_mouse.h"
 #include "SDL_render.h"
 #include "SDL_timer.h"
 #include "SDL_ttf.h"
@@ -36,8 +37,8 @@ void ppRun(){
     
     ppImage bg("assets/bg.png",false);
     ppImage sq(128,0,128,48,48);
-    ppBody sqbody(w, {100,100}, {48,48}, b2_dynamicBody);
-
+    vec startpos={96,96};
+    ppBody sqbody(w, startpos, {48/32,48/32}, b2_dynamicBody);
     bool go=false;
 
     SDL_ShowWindow(window);
@@ -46,12 +47,25 @@ void ppRun(){
         if (go){
             w.sim();
         }
+
+        if (ppMIsDown(SDL_BUTTON_LEFT)){
+            if (ppMGetLCO() != ppMGetCO()){
+                vec pos=ppMGetCO();
+                pos.x-=24;
+                pos.y-=24;
+                if (pos.y < 97 && pos.y > 0){
+                    startpos=pos;
+                    b2Body_SetTransform(sqbody.get(),startpos, b2DefaultBodyDef().rotation);
+                }
+            }
+        }
+
         sq.r.x=sqbody.getPos().x;
         sq.r.y=sqbody.getPos().y;
         if (ppKIsPressed(SDLK_a)){
             go = !go;
             if (!go){
-                b2Body_SetTransform(sqbody.get(),{100/32.0f,100/32.0f}, b2DefaultBodyDef().rotation);
+                b2Body_SetTransform(sqbody.get(),startpos, b2DefaultBodyDef().rotation);
                 b2Body_SetLinearVelocity(sqbody.get(), {0,0});
             }
         }
@@ -161,6 +175,9 @@ vec& vec::operator=(const b2Vec2& v){
 void vec::set(b2Vec2 b2){
     x=b2.x*32;
     y=b2.y*32;
+}
+bool vec::operator==(vec v){
+    return ((x==v.x) && (y==v.y));
 }
 std::ostream& operator<<(std::ostream& os, const vec& v){
     os << "(X:- " << v.x << ", Y:- " << v.y << ")\n";

@@ -42,9 +42,12 @@ void ppKUpdate(){
 bool buttons[3]={false};
 bool prvbuttons[3]={false};
 int x=0,y=0;
+int lastx=0,lasty=0;
 float scrlx=0,scrly=0;
 
 void ppMReg(SDL_MouseMotionEvent m){
+    lastx=x;
+    lasty=y;
     x=m.x;
     y=m.y;
 }
@@ -77,10 +80,22 @@ bool ppMIsDown(int b){
 vec ppMGetCO(){
     return {x,y};
 }
+vec ppMGetLCO(){
+    return {lastx,lasty};
+}
 vec ppMGetScrl(){
     return {(int)scrlx,(int)scrly};
 }
 void ppMUpdate(){
+    static int times=0;
+    if (!(ppMGetLCO() == ppMGetCO())){
+        times++;
+    }
+    if (times==60){
+        lastx=x;
+        lasty=y;
+        times=0;
+    }
     if (ppMIsPressed(SDL_BUTTON_MIDDLE)){
         scrlx=0;
         scrly=0;

@@ -16,5 +16,6 @@ void ppMReg(SDL_MouseWheelEvent w);
 bool ppMIsPressed(int b);
 bool ppMIsDown(int b);
 vec ppMGetCO();
+vec ppMGetLCO();
 vec ppMGetScrl();
 void ppMUpdate();
