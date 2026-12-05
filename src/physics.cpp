@@ -24,6 +24,8 @@ void delB(b2BodyId* b){
 ppWorld::ppWorld(vec gravity){
     b2WorldId* id = new b2WorldId();
     b2WorldDef def = b2DefaultWorldDef();
+    gravity.x*=32;
+    gravity.y*=32;
     def.gravity=gravity;
     *id = b2CreateWorld(&def);
     if (!b2World_IsValid(*id)){
@@ -42,10 +44,9 @@ b2WorldId ppWorld::get(){
     return *ptr.get();
 }
 
-ppBody::ppBody(ppWorld& w,int x,int y, vec d, b2BodyType type){
+ppBody::ppBody(ppWorld& w,vec pos, vec d, b2BodyType type){
     b2BodyId* id = new b2BodyId();
     b2BodyDef def = b2DefaultBodyDef();
-    vec pos(x,y);
     def.position=pos;
     def.type=type;
     *id = b2CreateBody(w.get(), &def);
@@ -56,7 +57,7 @@ ppBody::ppBody(ppWorld& w,int x,int y, vec d, b2BodyType type){
     }
     ptr.reset(id,delB);
 
-    b2Polygon poly = b2MakeBox(d.x/2.0, d.y/2.0);
+    b2Polygon poly = b2MakeBox(d.x/64.0, d.y/64.0);
     b2ShapeDef shdef = b2DefaultShapeDef();
     shdef.density=1;
     shdef.isSensor=false;

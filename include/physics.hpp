@@ -12,7 +12,7 @@ class ppWorld{
 class ppBody{
     std::shared_ptr<b2BodyId> ptr;
     public:
-        ppBody(ppWorld& w,int x,int y,vec d, b2BodyType type);
+        ppBody(ppWorld& w,vec pos,vec d, b2BodyType type);
         vec getPos();
         b2BodyId get();
 };
