@@ -41,7 +41,7 @@ void registerbutton(Uint8 b, bool state=SDL_PRESSED){
 class slider{
     int max;
     vec pos;
-    ppText t;
+    ppText t,title;
     ppImage line,button,bg;
     int redu=1;
     void setTxtPos(){
@@ -49,8 +49,9 @@ class slider{
         t.r.y=pos.y;
     }
     public:
-        float cur=0;
-        slider(vec p, Uint16 mx, int reducer=1){
+        float cur=1;
+        slider(ppFont& f,vec p, Uint16 mx, std::string tit,int reducer=1){
+            title.set(f, tit.c_str());
             redu=reducer;
             pos=p;
             max=mx;
@@ -65,6 +66,9 @@ class slider{
             
             button.r.x=p.x;
             button.r.y=p.y+12;
+
+            title.r.x=pos.x;
+            title.r.y=pos.y-(ppGetD().h-pos.y);
             setTxtPos();
         }
         void update(ppFont& f){
@@ -78,6 +82,9 @@ class slider{
                 if ((mouse.x < (pos.x+max)) && (mouse.x > pos.x)){
                     button.r.x=mouse.x;
                     cur = (((button.r.x-pos.x)/((float)max))*100)/redu;
+                    if (cur<1){
+                        cur=1;
+                    }
                 }
             }
         }
@@ -85,6 +92,7 @@ class slider{
             bg.draw();
             t.draw();
             line.draw();
+            title.draw();
             button.draw();
         }
 };
@@ -115,7 +123,7 @@ void ppRun(){
     bool touched=false;
 
     auto ticks=SDL_GetTicks64();
-    slider s({0,ppGetD().h-40}, 200,5);
+    slider s(f,{0,ppGetD().h-40}, 200,"Gravity",5);
     SDL_ShowWindow(ppGetWindow());
     while (running){
         running=handleinputs();
@@ -181,7 +189,7 @@ void ppRun(){
             go = !go;
             if (!go){
                 resetBody(sqbody,startpos);
-                std::cout << (SDL_GetTicks64()-ticks)/1000.0f << "\n";
+                std::cout << std::format("Time:- {:.2f} {}",(SDL_GetTicks64()-ticks)/1000.0f,"s") << "\n";
             }
             else {
                 ticks=SDL_GetTicks64();
