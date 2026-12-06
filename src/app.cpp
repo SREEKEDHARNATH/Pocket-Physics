@@ -43,14 +43,14 @@ class slider{
     vec pos;
     ppText t,title;
     ppImage line,button,bg;
-    int redu=1;
+    float redu=1;
     void setTxtPos(){
         t.r.x=pos.x+max+8;
         t.r.y=pos.y;
     }
     public:
         float cur=1;
-        slider(ppFont& f,vec p, Uint16 mx, std::string tit,int reducer=1){
+        slider(ppFont& f,vec p, Uint16 mx, std::string tit,float reducer=1){
             title.set(f, tit.c_str());
             redu=reducer;
             pos=p;
@@ -103,12 +103,18 @@ class slider{
             button.draw();
         }
 };
-void ppRun(){
+void ppRun(int argc, char** argv){
     if (!init()){
         std::cerr << SDL_GetError() << "\n";
         return;
     }
 
+    bool sliderlimit=true;
+    for (int i=1;i<argc;i++){
+        if (std::string(argv[i]) == "-nolimit"){
+            sliderlimit=false;
+        }
+    }
     int fps=60;
     bool running=true;
     ppFont f("assets/font.ttf");
@@ -137,7 +143,7 @@ void ppRun(){
     bool touched=false;
 
     auto ticks=SDL_GetTicks64();
-    slider s(f,{0,ppGetD().h-40}, 200,"Gravity",5);
+    slider s(f,{0,ppGetD().h-40}, 200,"Gravity",((sliderlimit) ? 5 : 0.039));
     int allowedwhiteliney=96;
     SDL_ShowWindow(ppGetWindow());
     while (running){

@@ -26,7 +26,7 @@ struct vec{
     bool operator==(vec v);
 };
 std::ostream& operator<<(std::ostream& os, const vec& v);
-void ppRun();
+void ppRun(int argc, char** argv);
 void ppQuit();
 SDL_Window* ppGetWindow();
 SDL_Renderer* ppGetRenderer();
