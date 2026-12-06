@@ -1,14 +1,14 @@
+#include "SDL_surface.h"
 #include "app.hpp"
 #include "SDL_render.h"
 #include "SDL_video.h"
+#include <iostream>
+#include <memory>
 #include <ostream>
 #include "SDL_events.h"
 #include "SDL_image.h"
 #include "SDL_ttf.h"
 #include "listeners.hpp"
-
-SDL_Window* window=nullptr;
-SDL_Renderer* renderer=nullptr;
 
 bool handleinputs(){
     SDL_Event e;
@@ -38,6 +38,10 @@ bool handleinputs(){
     }
     return true;
 }
+std::shared_ptr<SDL_Surface> logo;
+std::shared_ptr<SDL_Window> window;
+std::shared_ptr<SDL_Renderer> renderer;
+
 bool init(){
     int img_flags=IMG_INIT_PNG | IMG_INIT_JPG;
     if (SDL_Init(SDL_INIT_EVERYTHING)){
@@ -49,29 +53,36 @@ bool init(){
     if (TTF_Init()){
         return false;
     }
-    if (!(window = SDL_CreateWindow(ppGetTitle(), ppGetCo().x,ppGetCo().y,ppGetD().x,ppGetD().y,SDL_WINDOW_HIDDEN))){
+    auto win = SDL_CreateWindow(ppGetTitle(), ppGetCo().x,ppGetCo().y,ppGetD().x,ppGetD().y,SDL_WINDOW_HIDDEN);
+    if (!win){
         return false;
     }
-    if (!(renderer = SDL_CreateRenderer(window,-1,0))){
+    window.reset(win,SDL_DestroyWindow);
+    auto rend = SDL_CreateRenderer(win,-1,0);
+    if (!rend){
         return false;
     }
+    renderer.reset(rend,SDL_DestroyRenderer);
+    auto icon = IMG_Load("assets/logo.png");
+    if (!icon){
+        return false;
+    }
+    SDL_SetWindowIcon(win, icon);
+    logo.reset(icon,SDL_FreeSurface);
     return true;
 }
 void ppQuit(){
-    if (renderer){
-        SDL_DestroyRenderer(renderer);
-    }
-    if (window){
-        SDL_DestroyWindow(window);
-    }
+    logo.reset();
+    renderer.reset();
+    window.reset();
     IMG_Quit();
     SDL_Quit();
 }
 SDL_Window* ppGetWindow(){
-    return window;
+    return window.get();
 }
 SDL_Renderer* ppGetRenderer(){
-    return renderer;
+    return renderer.get();
 }
 vec ppGetD(){
     return {1280,720};

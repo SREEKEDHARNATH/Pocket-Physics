@@ -146,6 +146,6 @@ void ppRun(){
 
         ppKUpdate();
         ppMUpdate();
-        SDL_Delay(1000.0/fps);
+        SDL_Delay(1000.0f/fps);
     }
 }
