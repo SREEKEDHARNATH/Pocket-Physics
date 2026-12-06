@@ -150,7 +150,7 @@ void ppRun(int argc, char** argv){
     bool touched=false;
 
     auto ticks=SDL_GetTicks64();
-    slider s(f,{0,ppGetD().h-40}, 200,"Gravity",((sliderlimit) ? 5 : 0.039));
+    slider s(f,{0,ppGetD().h-40}, 200,"Gravity",((sliderlimit) ? 5 : 0.045));
     int allowedwhiteliney=96;
     SDL_ShowWindow(ppGetWindow());
     while (running){
