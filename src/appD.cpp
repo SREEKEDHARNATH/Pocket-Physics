@@ -63,7 +63,7 @@ bool init(){
         return false;
     }
     renderer.reset(rend,SDL_DestroyRenderer);
-    auto icon = IMG_Load("assets/logo.png");
+    auto icon = IMG_Load("assets/images/logo.png");
     if (!icon){
         return false;
     }

@@ -123,11 +123,18 @@ void ppRun(int argc, char** argv){
     vec startpos={96,96};
     
     ppText time(f, "0");
-    ppImage clock("assets/clock.png");
+    ppImage clock("assets/images/clock.png");
 
-    ppImage bg("assets/bg.png",false);
+    int cur=0;
+    ppImage bgs[5];
+    bgs[0].set("assets/images/bg.png",false);
+    bgs[1].set("assets/images/bg2.png",false);
+    bgs[2].set("assets/images/bg3.png",false);
+    bgs[3].set("assets/images/bg4.png",false);
+    bgs[4].set("assets/images/bg5.png",false);
+    
     ppImage sq(128,0,128,48,48);
-    ppImage goPic("assets/go.png");
+    ppImage goPic("assets/images/go.png");
     ppImage whiteline(255,255,255,ppGetD().w,4);
     ppBody sqbody(w, startpos, {48/32,48/32}, b2_dynamicBody);
     
@@ -148,6 +155,22 @@ void ppRun(int argc, char** argv){
     SDL_ShowWindow(ppGetWindow());
     while (running){
         running=handleinputs();
+        if (ppKIsPressed(SDLK_1)){
+            cur=0;
+        }
+        else if (ppKIsPressed(SDLK_2)){
+            cur=1;
+        }
+        else if (ppKIsPressed(SDLK_3)){
+            cur=2;
+        }
+        else if (ppKIsPressed(SDLK_4)){
+            cur=3;
+        }
+        else if (ppKIsPressed(SDLK_5)){
+            cur=4;
+        }
+        
         if (go){
             w.sim();
         }
@@ -241,7 +264,7 @@ void ppRun(int argc, char** argv){
             }
         }
         SDL_RenderClear(ppGetRenderer());
-        bg.draw();
+        bgs[cur].draw();
         {
             auto r = whiteline.r;
             whiteline.r.y=allowedwhiteliney+48;
