@@ -14,6 +14,7 @@
 #include "listeners.hpp"
 #include <iostream>
 #include "physics.hpp"
+#include <format>
 
 bool handleinputs();
 bool init();
@@ -37,6 +38,56 @@ void registerbutton(Uint8 b, bool state=SDL_PRESSED){
     }
 }
 
+class slider{
+    int max;
+    vec pos;
+    ppText t;
+    ppImage line,button,bg;
+    int redu=1;
+    void setTxtPos(){
+        t.r.x=pos.x+max+8;
+        t.r.y=pos.y;
+    }
+    public:
+        float cur=0;
+        slider(vec p, Uint16 mx, int reducer=1){
+            redu=reducer;
+            pos=p;
+            max=mx;
+            bg.set(224, 197, 20, max, 32);
+            line.set(255, 255, 255, max, 6);
+            button.set(0,255,0,16,16);
+            bg.r.x=p.x;
+            bg.r.y=p.y;
+            
+            line.r.x=p.x;
+            line.r.y=p.y+16;
+            
+            button.r.x=p.x;
+            button.r.y=p.y+12;
+            setTxtPos();
+        }
+        void update(ppFont& f){
+            auto stcur = std::format("{:.1f}", cur);
+            if (t.get() != stcur){
+                t.set(f, stcur.c_str());
+                setTxtPos();
+            }
+            SDL_Rect mouse = {ppMGetCO().x,ppMGetCO().y,1,1};
+            if (ppMIsDown(SDL_BUTTON_LEFT) && (SDL_HasIntersection(&mouse,&line.r) || SDL_HasIntersection(&mouse,&button.r))){
+                if ((mouse.x < (pos.x+max)) && (mouse.x > pos.x)){
+                    button.r.x=mouse.x;
+                    cur = (((button.r.x-pos.x)/((float)max))*100)/redu;
+                }
+            }
+        }
+        void draw(){
+            bg.draw();
+            t.draw();
+            line.draw();
+            button.draw();
+        }
+};
 void ppRun(){
     if (!init()){
         std::cerr << SDL_GetError() << "\n";
@@ -64,11 +115,18 @@ void ppRun(){
     bool touched=false;
 
     auto ticks=SDL_GetTicks64();
+    slider s({0,ppGetD().h-40}, 200,5);
     SDL_ShowWindow(ppGetWindow());
     while (running){
         running=handleinputs();
         if (go){
             w.sim();
+        }
+        else {
+            s.update(f);
+            if (b2World_GetGravity(w.get()).y != s.cur){
+                b2World_SetGravity(w.get(), {0,s.cur});
+            }
         }
         SDL_Rect mouse = {ppMGetCO().x,ppMGetCO().y,1,1};
         
@@ -141,6 +199,7 @@ void ppRun(){
             whiteline.draw();
         }
         goPic.draw();
+        s.draw();
         sq.draw();
         SDL_RenderPresent(ppGetRenderer());
 

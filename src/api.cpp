@@ -138,3 +138,6 @@ void ppText::draw(){
     i.r=r;
     i.draw();
 }
+std::string ppText::get(){
+    return t;
+}

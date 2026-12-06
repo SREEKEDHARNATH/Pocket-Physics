@@ -40,4 +40,5 @@ class ppText{
         ppText(ppFont& f, const char* txt);
         void set(ppFont& f, const char* txt);
         void draw();
+        std::string get();
 };
