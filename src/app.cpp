@@ -116,6 +116,9 @@ void ppRun(){
     
     vec startpos={96,96};
     
+    ppText time(f, "0");
+    ppImage clock("assets/clock.png");
+
     ppImage bg("assets/bg.png",false);
     ppImage sq(128,0,128,48,48);
     ppImage goPic("assets/go.png");
@@ -124,6 +127,10 @@ void ppRun(){
     
     goPic.r.x=ppGetD().w-goPic.r.w;
     goPic.r.y=ppGetD().h-goPic.r.h;
+    time.r.x=(goPic.r.x-clock.r.w)+(time.r.w/2);
+    time.r.y=ppGetD().y-clock.r.h;
+    clock.r.x=goPic.r.x-clock.r.w;
+    clock.r.y=ppGetD().y-clock.r.h;
     whiteline.r.y=640;
     
     bool go=false;
@@ -131,6 +138,7 @@ void ppRun(){
 
     auto ticks=SDL_GetTicks64();
     slider s(f,{0,ppGetD().h-40}, 200,"Gravity",5);
+    int allowedwhiteliney=96;
     SDL_ShowWindow(ppGetWindow());
     while (running){
         running=handleinputs();
@@ -142,9 +150,31 @@ void ppRun(){
             if (b2World_GetGravity(w.get()).y != s.cur){
                 b2World_SetGravity(w.get(), {0,s.cur});
             }
+            if (ppKIsPressed(SDLK_UP)){
+                if (allowedwhiteliney > 96){
+                    allowedwhiteliney-=20;
+                    if(sq.r.y > allowedwhiteliney){
+                        sq.r.y=allowedwhiteliney;
+                        startpos=vec(sq.r.x,sq.r.y);
+                        resetBody(sqbody,startpos);
+                    }
+                }
+            }
+            if (ppKIsPressed(SDLK_DOWN)){
+                if (allowedwhiteliney < 326){
+                    allowedwhiteliney+=20;
+                }
+            }
+            if (ppKIsPressed(SDLK_r)){
+                allowedwhiteliney=96;
+                if(sq.r.y > allowedwhiteliney){
+                    sq.r.y=allowedwhiteliney;
+                    startpos=vec(sq.r.x,sq.r.y);
+                    resetBody(sqbody,startpos);
+                }
+            }
         }
         SDL_Rect mouse = {ppMGetCO().x,ppMGetCO().y,1,1};
-        
         if (sqbody.getPos().y > 640){
             registerKey(SDLK_g);
         }
@@ -152,7 +182,7 @@ void ppRun(){
             static int frames=0;
             if (SDL_HasIntersection(&sq.r,&mouse) || touched){
                 touched=true;
-                if ((ppMGetCO().y-24 < 97) && ((ppMGetCO().x-24 < 1) || (ppMGetCO().x-24 > ppGetD().w))){
+                if ((ppMGetCO().y-24 < allowedwhiteliney+1) && ((ppMGetCO().x-24 < 1) || (ppMGetCO().x-24 > ppGetD().w))){
                     frames++;
                     if (frames>30){
                         touched=SDL_HasIntersection(&sq.r,&mouse);
@@ -163,12 +193,12 @@ void ppRun(){
                     vec pos=ppMGetCO();
                     pos.x-=24;
                     pos.y-=24;
-                    if (!(pos.y < 97 && pos.y > 0)){
+                    if (!(pos.y < allowedwhiteliney+1 && pos.y > 0)){
                         if (pos.y < 1){
                             pos.y=1;
                         }
                         else {
-                            pos.y=96;
+                            pos.y=allowedwhiteliney;
                         }
                     }
                     else {
@@ -196,7 +226,9 @@ void ppRun(){
             go = !go;
             if (!go){
                 resetBody(sqbody,startpos);
-                std::cout << std::format("Time:- {:.2f} {}",(SDL_GetTicks64()-ticks)/1000.0f,"s") << "\n";
+                time.set(f,std::format("{:.2f} {}",(SDL_GetTicks64()-ticks)/1000.0f,"s").c_str());
+                time.r.x=(goPic.r.x-clock.r.w);//+(time.r.w/2);
+                time.r.y=ppGetD().y-clock.r.h;
             }
             else {
                 ticks=SDL_GetTicks64();
@@ -206,7 +238,7 @@ void ppRun(){
         bg.draw();
         {
             auto r = whiteline.r;
-            whiteline.r.y=96+48;
+            whiteline.r.y=allowedwhiteliney+48;
             whiteline.draw();
             whiteline.r.y=0;
             whiteline.draw();
@@ -215,6 +247,8 @@ void ppRun(){
         }
         goPic.draw();
         s.draw();
+        clock.draw();
+        time.draw();
         sq.draw();
         SDL_RenderPresent(ppGetRenderer());
 
