@@ -77,15 +77,22 @@ class slider{
                 t.set(f, stcur.c_str());
                 setTxtPos();
             }
+            static bool touched=true;
             SDL_Rect mouse = {ppMGetCO().x,ppMGetCO().y,1,1};
-            if (ppMIsDown(SDL_BUTTON_LEFT) && (SDL_HasIntersection(&mouse,&line.r) || SDL_HasIntersection(&mouse,&button.r))){
-                if ((mouse.x < (pos.x+max)) && (mouse.x > pos.x)){
-                    button.r.x=mouse.x;
-                    cur = (((button.r.x-pos.x)/((float)max))*100)/redu;
-                    if (cur<1){
-                        cur=1;
+            if (ppMIsDown(SDL_BUTTON_LEFT)){
+                if (SDL_HasIntersection(&mouse,&line.r) || SDL_HasIntersection(&mouse,&button.r) || touched){
+                    touched=true;
+                    if ((mouse.x < (pos.x+max)) && (mouse.x > pos.x)){
+                        button.r.x=mouse.x;
+                        cur = (((button.r.x-pos.x)/((float)max))*100)/redu;
+                        if (cur<1){
+                            cur=1;
+                        }
                     }
                 }
+            }
+            else {
+                touched = false;
             }
         }
         void draw(){
